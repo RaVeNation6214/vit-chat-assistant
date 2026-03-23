@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id                String       @id @default(uuid())
+  reg_no            String       @unique
+  password          String
+  name              String
+  cgpa              Float
+  total_credits_req Int
+  earned_credits    Float
+  enrollments       Enrollment[]
+  timetable         Timetable[]
+  exams             Exam[]
+}
+
+model Subject {
+  id          String       @id @default(uuid())
+  code        String       @unique
+  title       String
+  credits     Float
+  enrollments Enrollment[]
+  timetable   Timetable[]
+  exams       Exam[]
+}
+
+model Enrollment {
+  id         String  @id @default(uuid())
+  student_id String
+  subject_id String
+  student    Student @relation(fields: [student_id], references: [id])
+  subject    Subject @relation(fields: [subject_id], references: [id])
+}
+
+model Timetable {
+  id         String  @id @default(uuid())
+  student_id String
+  subject_id String
+  day        String
+  start_time String
+  end_time   String
+  venue      String
+  student    Student @relation(fields: [student_id], references: [id])
+  subject    Subject @relation(fields: [subject_id], references: [id])
+}
+
+model Exam {
+  id         String   @id @default(uuid())
+  student_id String
+  subject_id String
+  exam_type  String
+  exam_date  DateTime
+  student    Student  @relation(fields: [student_id], references: [id])
+  subject    Subject  @relation(fields: [subject_id], references: [id])
+}
+
+model Circular {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  date_posted DateTime @default(now())
+}
